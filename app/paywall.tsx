@@ -34,9 +34,20 @@ export default function Paywall() {
   const premium = usePremium();
   const [plan, setPlan] = useState<PlanId>("yearly");
   const [busy, setBusy] = useState<"buy" | "restore" | null>(null);
-  // Show the store's own price (in the person's currency) once it has loaded.
-  const plans = PLANS.map((p) => ({ ...p, price: premium.prices[p.id] ?? p.price }));
+  // Show the store's own price (in the person's currency, e.g. "S$79.99") once it has loaded.
+  const plans = PLANS.map((p) => {
+    const offer = premium.offers[p.id];
+    if (!offer) return p;
+    return {
+      ...p,
+      price: offer.price,
+      note: p.id === "yearly" && offer.perMonth ? `Billed once a year · works out to about ${offer.perMonth}/month` : p.note,
+      badge: p.id === "yearly" ? premium.yearlySaving : p.badge,
+    };
+  });
   const selected = plans.find((p) => p.id === plan)!;
+  // Google Play only offers the trial to people who haven't had it; unknown counts as yes.
+  const hasTrial = premium.offers[plan]?.freeTrial ?? true;
 
   /** Purchases belong to a YumBalance account, so Premium follows the person to a new phone. */
   function needsAccount(): boolean {
@@ -48,7 +59,7 @@ export default function Paywall() {
     return true;
   }
 
-  async function startTrial() {
+  async function subscribe() {
     if (!premium.available) {
       Alert.alert(
         "Purchases not available here",
@@ -109,9 +120,15 @@ export default function Paywall() {
 
   return (
     <ScrollView style={{ backgroundColor: theme.bg }} contentContainerStyle={styles.content}>
-      <Text style={[styles.title, { color: theme.text }]}>Try {LEGAL.appName} Premium free for {LEGAL.trialDays} days</Text>
+      <Text style={[styles.title, { color: theme.text }]}>
+        {hasTrial
+          ? `Try ${LEGAL.appName} Premium free for ${LEGAL.trialDays} days`
+          : `Get ${LEGAL.appName} Premium`}
+      </Text>
       <Text style={{ color: theme.textMuted, fontSize: 14, lineHeight: 20, marginTop: 6 }}>
-        Choose a plan. You won't be charged during the free trial, and you can cancel anytime.
+        {hasTrial
+          ? "Choose a plan. You won't be charged during the free trial, and you can cancel anytime."
+          : "Choose a plan. You can cancel anytime."}
       </Text>
 
       <View style={{ gap: 6, marginTop: 16 }}>
@@ -160,7 +177,7 @@ export default function Paywall() {
       </View>
 
       <Pressable
-        onPress={startTrial}
+        onPress={subscribe}
         disabled={busy != null}
         accessibilityRole="button"
         style={[styles.cta, { backgroundColor: theme.primary, opacity: busy ? 0.7 : 1 }]}
@@ -168,15 +185,21 @@ export default function Paywall() {
         {busy === "buy" ? (
           <ActivityIndicator color={theme.primaryText} />
         ) : (
-          <Text style={{ color: theme.primaryText, fontWeight: "900", fontSize: 16 }}>START {LEGAL.trialDays}-DAY FREE TRIAL</Text>
+          <Text style={{ color: theme.primaryText, fontWeight: "900", fontSize: 16 }}>
+            {hasTrial ? `START ${LEGAL.trialDays}-DAY FREE TRIAL` : `SUBSCRIBE FOR ${selected.price}`}
+          </Text>
         )}
       </Pressable>
 
       <Text style={[styles.fine, { color: theme.textMuted }]}>
-        {LEGAL.trialDays} days free, then {selected.price} {selected.period}. Payment is charged to your Apple ID or
-        Google Play account when the trial ends. The subscription renews automatically at the same price unless
-        cancelled at least 24 hours before the end of the trial or current period. Manage or cancel anytime in your
-        App Store / Google Play account settings.
+        {hasTrial
+          ? `${LEGAL.trialDays} days free, then ${selected.price} ${selected.period}. Payment is charged to your Apple ID or ` +
+            "Google Play account when the trial ends. The subscription renews automatically at the same price unless " +
+            "cancelled at least 24 hours before the end of the trial or current period."
+          : `${selected.price} ${selected.period}. Payment is charged to your Apple ID or Google Play account when you ` +
+            "confirm the purchase. The subscription renews automatically at the same price unless cancelled at least " +
+            "24 hours before the end of the current period."}{" "}
+        Manage or cancel anytime in your App Store / Google Play account settings.
       </Text>
 
       <View style={styles.links}>

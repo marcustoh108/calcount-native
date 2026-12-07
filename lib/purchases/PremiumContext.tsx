@@ -3,7 +3,7 @@ import { Linking, Platform } from "react-native";
 import Purchases, { type CustomerInfo, type PurchasesPackage } from "react-native-purchases";
 
 import { useAuth } from "../backend/AuthContext";
-import { hasPremium, packageForPlan, type PlanId, withTimeout } from "./plans";
+import { hasPremium, packageForPlan, type PlanId, type PlanOffer, planOffers, withTimeout, yearlySaving } from "./plans";
 
 /**
  * RevenueCat public SDK keys. These are meant to be built into the app (they can only read
@@ -30,8 +30,15 @@ interface PremiumState {
   ready: boolean;
   /** True while the person has Premium, including during the free trial. */
   isPremium: boolean;
-  /** The store's own price for each plan, in the person's currency, once loaded. */
-  prices: Partial<Record<PlanId, string>>;
+  /**
+   * The store's own price for each plan (in the person's currency, with a clear symbol such as
+   * "S$") and whether they get the free trial, once loaded.
+   */
+  offers: Partial<Record<PlanId, PlanOffer>>;
+  /** True unless the store says this person can't get a free trial on any plan. */
+  trialAvailable: boolean;
+  /** "Save 52%"-style label for the yearly plan, from the store's prices, once loaded. */
+  yearlySaving?: string;
   /** Starts the store's purchase sheet. Throws (with a raw store error) if it fails. */
   purchase: (plan: PlanId) => Promise<PurchaseOutcome>;
   /** Re-checks the store for earlier purchases. Resolves true if Premium is now active. */
@@ -158,18 +165,25 @@ export function PremiumProvider({ children }: { children: React.ReactNode }) {
     await Linking.openURL(SUBSCRIPTIONS_URL);
   }, [available]);
 
-  const prices = useMemo(() => {
-    const out: Partial<Record<PlanId, string>> = {};
-    for (const plan of ["yearly", "monthly"] as const) {
-      const pkg = packageForPlan(packages, plan);
-      if (pkg) out[plan] = pkg.product.priceString;
-    }
-    return out;
-  }, [packages]);
+  const offers = useMemo(() => planOffers(packages), [packages]);
+  // Before the plans load (or where the store can't say) assume the trial applies; once loaded,
+  // offer it while at least one plan still has it. The paywall checks the chosen plan itself.
+  const loaded = Object.values(offers);
+  const trialAvailable = loaded.length === 0 || loaded.some((o) => o?.freeTrial !== false);
 
   const value = useMemo<PremiumState>(
-    () => ({ available, ready, isPremium: hasPremium(info), prices, purchase, restore, manageSubscription }),
-    [available, ready, info, prices, purchase, restore, manageSubscription],
+    () => ({
+      available,
+      ready,
+      isPremium: hasPremium(info),
+      offers,
+      trialAvailable,
+      yearlySaving: yearlySaving(offers),
+      purchase,
+      restore,
+      manageSubscription,
+    }),
+    [available, ready, info, offers, trialAvailable, purchase, restore, manageSubscription],
   );
 
   return <PremiumReactContext.Provider value={value}>{children}</PremiumReactContext.Provider>;
