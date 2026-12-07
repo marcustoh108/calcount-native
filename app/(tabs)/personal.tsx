@@ -107,10 +107,12 @@ export default function Personal() {
           <Pressable onPress={() => router.push("/paywall")} style={[styles.trialCard, { backgroundColor: theme.primary }]}>
             <View style={{ flex: 1 }}>
               <Text style={{ color: theme.primaryText, fontWeight: "900", fontSize: 16 }}>
-                START {LEGAL.trialDays}-DAY FREE TRIAL
+                {premium.trialAvailable ? `START ${LEGAL.trialDays}-DAY FREE TRIAL` : `GET ${LEGAL.appName.toUpperCase()} PREMIUM`}
               </Text>
               <Text style={{ color: theme.primaryText, opacity: 0.85, fontSize: 12.5, marginTop: 2 }}>
-                Then {LEGAL.yearlyPrice}/year or {LEGAL.monthlyPrice}/month. Cancel anytime.
+                {premium.trialAvailable ? "Then " : ""}
+                {premium.offers.yearly?.price ?? LEGAL.yearlyPrice}/year or{" "}
+                {premium.offers.monthly?.price ?? LEGAL.monthlyPrice}/month. Cancel anytime.
               </Text>
             </View>
             <Text style={{ color: theme.primaryText, fontSize: 22, fontWeight: "800" }}>›</Text>

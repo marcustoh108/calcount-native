@@ -3,7 +3,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { hasPremium, packageForPlan, purchaseErrorMessage, withTimeout } from "../lib/purchases/plans.ts";
+import {
+  clearPrice,
+  freeTrialFor,
+  hasPremium,
+  packageForPlan,
+  planOffers,
+  purchaseErrorMessage,
+  withTimeout,
+  yearlySaving,
+} from "../lib/purchases/plans.ts";
 
 const pkg = (identifier, packageType) => ({ identifier, packageType });
 
@@ -33,4 +42,44 @@ test("a cancelled purchase shows nothing; other failures explain what to do", ()
 test("a store call that hangs is stopped instead of leaving the screen waiting", async () => {
   await assert.rejects(withTimeout(new Promise(() => {}), 20, "timed out"), /timed out/);
   assert.equal(await withTimeout(Promise.resolve(5), 1000, "timed out"), 5);
+});
+
+test("prices always say which currency they are in", () => {
+  assert.equal(clearPrice("$79.99", "SGD"), "S$79.99");
+  assert.equal(clearPrice("$13.99", "USD"), "US$13.99");
+  assert.equal(clearPrice("$ 9.99", "AUD"), "A$9.99");
+  assert.equal(clearPrice("-$5.00", "CAD"), "-CA$5.00");
+  assert.equal(clearPrice("$4.99", "XYZ"), "XYZ 4.99");
+  // Already clear: left alone.
+  assert.equal(clearPrice("S$79.99", "SGD"), "S$79.99");
+  assert.equal(clearPrice("US$13.99", "USD"), "US$13.99");
+  assert.equal(clearPrice("R$ 49,90", "BRL"), "R$ 49,90");
+  assert.equal(clearPrice("SGD 79.99", "SGD"), "SGD 79.99");
+  assert.equal(clearPrice("€9.99", "EUR"), "€9.99");
+  assert.equal(clearPrice("$79.99", ""), "$79.99");
+});
+
+const product = (price, priceString, extra = {}) => ({ price, priceString, currencyCode: "SGD", ...extra });
+
+test("the trial is offered only to people Google Play says are eligible", () => {
+  assert.equal(freeTrialFor(product(1, "$1", { defaultOption: { freePhase: { billingCycleCount: 1 } } })), true);
+  assert.equal(freeTrialFor(product(1, "$1", { defaultOption: { freePhase: null } })), false);
+  assert.equal(freeTrialFor(product(1, "$1", { defaultOption: null })), false);
+  assert.equal(freeTrialFor(product(1, "$1")), undefined);
+});
+
+test("plan offers carry clear prices, the monthly cost of a year, and the yearly saving", () => {
+  const offers = planOffers([
+    {
+      identifier: "$rc_annual",
+      packageType: "ANNUAL",
+      product: product(79.99, "$79.99", { pricePerMonthString: "$6.67", defaultOption: { freePhase: {} } }),
+    },
+    { identifier: "$rc_monthly", packageType: "MONTHLY", product: product(13.99, "$13.99", { defaultOption: { freePhase: null } }) },
+  ]);
+  assert.deepEqual(offers.yearly, { price: "S$79.99", perMonth: "S$6.67", freeTrial: true, amount: 79.99 });
+  assert.deepEqual(offers.monthly, { price: "S$13.99", perMonth: undefined, freeTrial: false, amount: 13.99 });
+  assert.equal(yearlySaving(offers), "Save 52%");
+  assert.equal(yearlySaving({ yearly: offers.yearly }), undefined);
+  assert.equal(yearlySaving({ yearly: { ...offers.yearly, amount: 200 }, monthly: offers.monthly }), undefined);
 });

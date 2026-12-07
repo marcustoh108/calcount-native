@@ -66,3 +66,92 @@ export function withTimeout<T>(promise: Promise<T>, ms: number, message: string)
   });
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }
+
+/**
+ * Currencies that stores often show with a bare "$" (or "¥"), mapped to a prefix nobody can
+ * mistake. Anything not listed keeps the store's own symbol, or gets its ISO code when the
+ * symbol is a bare "$".
+ */
+const CLEAR_PREFIX: Record<string, string> = {
+  SGD: "S$",
+  USD: "US$",
+  AUD: "A$",
+  CAD: "CA$",
+  NZD: "NZ$",
+  HKD: "HK$",
+  TWD: "NT$",
+  MXN: "MX$",
+  BRL: "R$",
+};
+
+/**
+ * Makes a store price unambiguous, e.g. "$79.99" in Singapore dollars becomes "S$79.99".
+ * Prices that already name their currency ("S$79.99", "SGD 79.99", "€9.99") are left as they are.
+ */
+export function clearPrice(priceString: string, currencyCode: string | null | undefined): string {
+  const code = (currencyCode ?? "").toUpperCase();
+  if (!code) return priceString;
+  // Only a "$" with no letter right before it is bare ("US$", "S$" and "R$" already say which).
+  if (!/(^|[^A-Za-z])\$/.test(priceString)) return priceString;
+  const prefix = CLEAR_PREFIX[code] ?? `${code} `;
+  return priceString.replace(/(^|[^A-Za-z])\$\s*/, (_m, before: string) => `${before}${prefix}`);
+}
+
+interface ProductLike {
+  price: number;
+  priceString: string;
+  currencyCode: string;
+  pricePerMonthString?: string | null;
+  introPrice?: { price: number } | null;
+  /** Google Play: the offer the store will use for this person (only offers they're eligible for). */
+  defaultOption?: { freePhase: unknown | null } | null;
+}
+
+export interface PlanOffer {
+  /** Billed price with a clear currency, e.g. "S$79.99". */
+  price: string;
+  /** About how much the plan costs per month, with a clear currency (yearly plan only). */
+  perMonth?: string;
+  /** True if this person gets a free trial on this plan; undefined when the store can't say. */
+  freeTrial?: boolean;
+  /** Raw amount, to work out the yearly saving. */
+  amount: number;
+}
+
+/**
+ * Whether this person gets a free trial. Google Play only returns offers the person is eligible
+ * for, so a free phase in the default offer means a trial and none means they already used it.
+ * The App Store doesn't say, so that stays unknown there.
+ */
+export function freeTrialFor(product: ProductLike): boolean | undefined {
+  if (product.defaultOption !== undefined) return Boolean(product.defaultOption?.freePhase);
+  return undefined;
+}
+
+/** The plans in the current offering, with clear prices and whether a trial applies. */
+export function planOffers<P extends PackageLike & { product: ProductLike }>(
+  packages: readonly P[],
+): Partial<Record<PlanId, PlanOffer>> {
+  const out: Partial<Record<PlanId, PlanOffer>> = {};
+  for (const plan of ["yearly", "monthly"] as const) {
+    const pkg = packageForPlan(packages, plan);
+    if (!pkg) continue;
+    const p = pkg.product;
+    out[plan] = {
+      price: clearPrice(p.priceString, p.currencyCode),
+      perMonth: plan === "yearly" && p.pricePerMonthString ? clearPrice(p.pricePerMonthString, p.currencyCode) : undefined,
+      freeTrial: freeTrialFor(p),
+      amount: p.price,
+    };
+  }
+  return out;
+}
+
+/** "Save 52%" for the yearly plan against twelve monthly payments, or undefined if it isn't cheaper. */
+export function yearlySaving(offers: Partial<Record<PlanId, PlanOffer>>): string | undefined {
+  const yearly = offers.yearly?.amount;
+  const monthly = offers.monthly?.amount;
+  if (!yearly || !monthly) return undefined;
+  const percent = Math.floor((1 - yearly / (monthly * 12)) * 100);
+  return percent > 0 ? `Save ${percent}%` : undefined;
+}

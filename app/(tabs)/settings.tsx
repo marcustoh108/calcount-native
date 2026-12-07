@@ -151,7 +151,9 @@ export default function Settings() {
               onPress={() => router.push("/paywall")}
               style={[styles.trialBtn, { backgroundColor: theme.primary }]}
             >
-              <Text style={{ color: theme.primaryText, fontWeight: "900" }}>START {LEGAL.trialDays}-DAY FREE TRIAL</Text>
+              <Text style={{ color: theme.primaryText, fontWeight: "900" }}>
+                {premium.trialAvailable ? `START ${LEGAL.trialDays}-DAY FREE TRIAL` : "GET PREMIUM"}
+              </Text>
             </Pressable>
           )}
         </View>
