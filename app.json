@@ -9,8 +9,9 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "bundleIdentifier": "com.avencia.yumbalance",
+      "config": { "usesNonExemptEncryption": false },
       "infoPlist": {
         "NSCameraUsageDescription": "YumBalance uses your camera to identify food and estimate calories, nutrients, and health safety.",
         "NSPhotoLibraryUsageDescription": "YumBalance lets you analyze food photos from your library."

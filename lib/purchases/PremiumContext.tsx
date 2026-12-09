@@ -8,11 +8,10 @@ import { hasPremium, packageForPlan, type PlanId, type PlanOffer, planOffers, wi
 /**
  * RevenueCat public SDK keys. These are meant to be built into the app (they can only read
  * offerings and make purchases for the signed-in person); never put a RevenueCat secret key here.
- * The App Store key is added once Apple approves the developer account; until then purchases are
- * simply unavailable on iPhone.
  */
 const REVENUECAT_KEYS: Partial<Record<typeof Platform.OS, string>> = {
   android: "goog_XdsJEdaFItiJmAnndHbeDVhUgKj",
+  ios: "appl_PeOhwOCvlsotoAuczQACWWbSaPY",
 };
 
 const STORE_TIMEOUT_MS = 20_000;

@@ -83,3 +83,11 @@ test("plan offers carry clear prices, the monthly cost of a year, and the yearly
   assert.equal(yearlySaving({ yearly: offers.yearly }), undefined);
   assert.equal(yearlySaving({ yearly: { ...offers.yearly, amount: 200 }, monthly: offers.monthly }), undefined);
 });
+
+test("purchases are set up for both stores with public SDK keys only", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const src = await readFile(new URL("../lib/purchases/PremiumContext.tsx", import.meta.url), "utf8");
+  assert.match(src, /android: "goog_[A-Za-z0-9]+"/);
+  assert.match(src, /ios: "appl_[A-Za-z0-9]+"/);
+  assert.doesNotMatch(src, /sk_[A-Za-z0-9]{10,}/);
+});
