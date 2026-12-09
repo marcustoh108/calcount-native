@@ -58,3 +58,8 @@ test("Android asks only for the camera: photos come through the system photo pic
     assert.ok(app.android.blockedPermissions.includes(permission), `${permission} must stay blocked`);
   }
 });
+
+test("the iPhone build is iPhone-only and declares no special encryption for App Store export rules", () => {
+  assert.equal(app.ios.supportsTablet, false);
+  assert.equal(app.ios.config.usesNonExemptEncryption, false);
+});
