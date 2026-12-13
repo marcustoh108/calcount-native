@@ -124,7 +124,8 @@ function footer(brand) {
     </div>
     <div class="legal">
       <span>© ${YEAR} ${COMPANY}. UEN ${UEN}. All rights reserved. Operator of avencia.io and avencia-solutions.com.</span>
-      <span>YumBalance is a product of ${COMPANY}.</span>
+      <span>YumBalance is a product of ${COMPANY}.</span>${brand === "yumbalance" ? `
+      <span>Google Play and the Google Play logo are trademarks of Google LLC.</span>` : ""}
     </div>
   </div>
 </footer>`;

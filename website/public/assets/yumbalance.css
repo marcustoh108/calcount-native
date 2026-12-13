@@ -154,3 +154,11 @@
 @media (prefers-reduced-motion: reduce) {
   .scene.on .verdict { opacity: 1; translate: 0 0; }
 }
+
+/* Store badges: official artwork, shown at a readable size with room around it. */
+.store-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 18px; }
+.store-badge { display: inline-block; line-height: 0; border-radius: 10px; transition: transform .2s; }
+.store-badge:hover { transform: translateY(-2px); }
+.store-badge:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.store-badge img { height: 56px; width: auto; }
+.final .store-row { position: relative; z-index: 1; }
