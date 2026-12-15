@@ -63,3 +63,10 @@ test("the iPhone build is iPhone-only and declares no special encryption for App
   assert.equal(app.ios.supportsTablet, false);
   assert.equal(app.ios.config.usesNonExemptEncryption, false);
 });
+
+test("Netlify publishes every merge to main: no ignore rule that cancels production deploys", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const toml = await readFile(new URL("../netlify.toml", import.meta.url), "utf8");
+  assert.doesNotMatch(toml, /^\s*ignore\s*=/m);
+  assert.match(toml, /^\s*publish\s*=\s*"public"/m);
+});
