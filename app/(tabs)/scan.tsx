@@ -5,6 +5,7 @@ import React, { useCallback, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Linking,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -258,15 +259,24 @@ export default function Scan() {
   }
 
   if (!permission.granted) {
+    const canAskForCamera = permission.canAskAgain !== false;
     return (
       <SafeAreaView style={[styles.center, { backgroundColor: theme.bg, padding: 24 }]}>
-        <Text style={[styles.permTitle, { color: theme.text }]}>Camera access needed</Text>
+        <Text style={[styles.permTitle, { color: theme.text }]}>Scan food with your camera</Text>
         <Text style={[styles.permBody, { color: theme.textMuted }]}>
-          YumBalance needs your camera to identify food and estimate calories. Your photos stay on your
-          device unless you choose to analyze them.
+          {canAskForCamera
+            ? "YumBalance uses the camera to identify food and estimate calories. Your photos stay on your device unless you choose to analyze them."
+            : "Camera access is turned off for YumBalance. You can turn it on in Settings, or use a photo from your library instead."}
         </Text>
-        <Pressable onPress={requestPermission} style={[styles.cta, { backgroundColor: theme.primary }]}>
-          <Text style={{ color: theme.primaryText, fontWeight: "700" }}>Grant camera access</Text>
+        {/* Neutral wording before the system prompt (App Store Review Guideline 5.1.1). Once the
+            person has declined and iOS won't ask again, the button opens Settings instead. */}
+        <Pressable
+          onPress={canAskForCamera ? requestPermission : () => Linking.openSettings()}
+          style={[styles.cta, { backgroundColor: theme.primary }]}
+        >
+          <Text style={{ color: theme.primaryText, fontWeight: "700" }}>
+            {canAskForCamera ? "Continue" : "Open Settings"}
+          </Text>
         </Pressable>
         <Pressable onPress={handlePickFromGallery} style={styles.linkBtn}>
           <Text style={{ color: theme.primary, fontWeight: "600" }}>Use a photo from my library instead</Text>
