@@ -4,6 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { computeMilestones, MilestoneBadges } from "../../components/MilestoneBadges";
 import { RadialGauge } from "../../components/RadialGauge";
+import { SourcesLink } from "../../components/SourcesLink";
 import { WeightTrendChart } from "../../components/WeightTrendChart";
 import { MIN_DAYS_FOR_INSIGHTS, weeklyInsights } from "../../lib/insights/weeklyInsights";
 import { useAppState } from "../../lib/store/AppStateContext";
@@ -74,6 +75,7 @@ export default function Trends() {
               <Text style={{ color: theme.textMuted, fontSize: 11.5, lineHeight: 16 }}>
                 Based on {week.daysLogged} days you logged in the last 7. Estimates, not medical advice.
               </Text>
+              <SourcesLink />
             </>
           )}
         </View>

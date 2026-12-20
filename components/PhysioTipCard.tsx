@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { PHYSIO_DISCLAIMER, tipOfTheDay } from "../lib/tips/physioTips";
 import { useTheme } from "../lib/theme";
+import { SourcesLink } from "./SourcesLink";
 
 export function PhysioTipCard() {
   const theme = useTheme();
@@ -19,6 +20,7 @@ export function PhysioTipCard() {
         </View>
       </View>
       <Text style={[styles.disclaimer, { color: theme.textMuted }]}>{PHYSIO_DISCLAIMER}</Text>
+      <SourcesLink />
     </View>
   );
 }

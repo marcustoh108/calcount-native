@@ -5,6 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Chip } from "../../components/Chip";
 import { SelectField } from "../../components/SelectField";
+import { SourcesLink } from "../../components/SourcesLink";
 import { useAuth } from "../../lib/backend/AuthContext";
 import { serverMode } from "../../lib/backend/supabase";
 import { COUNTRIES } from "../../lib/data/countries";
@@ -320,6 +321,7 @@ export default function Personal() {
           don't account for muscle mass, pregnancy, or medical conditions. Not medical advice — check with your doctor
           before changing your diet or exercise.
         </Text>
+        <SourcesLink label="Sources: WHO, Mifflin-St Jeor and more ›" />
       </ScrollView>
     </SafeAreaView>
   );

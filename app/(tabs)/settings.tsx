@@ -250,6 +250,13 @@ export default function Settings() {
         <Text style={[styles.section, { color: theme.text }]}>Legal</Text>
         <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border, paddingVertical: 4 }]}>
           <Pressable
+            onPress={() => router.push("/sources")}
+            style={[styles.linkRow, { borderBottomColor: theme.border, borderBottomWidth: StyleSheet.hairlineWidth }]}
+          >
+            <Text style={{ color: theme.text, fontWeight: "600" }}>Health information sources</Text>
+            <Text style={{ color: theme.textMuted, fontSize: 18 }}>›</Text>
+          </Pressable>
+          <Pressable
             onPress={() => router.push({ pathname: "/legal", params: { doc: "privacy" } })}
             style={[styles.linkRow, { borderBottomColor: theme.border, borderBottomWidth: StyleSheet.hairlineWidth }]}
           >
