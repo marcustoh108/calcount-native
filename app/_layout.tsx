@@ -31,6 +31,7 @@ function RootStack() {
       <Stack.Screen name="search" options={{ presentation: "modal", title: "Search food" }} />
       <Stack.Screen name="paywall" options={{ presentation: "modal", title: "Choose a plan" }} />
       <Stack.Screen name="legal" options={{ title: "" }} />
+      <Stack.Screen name="sources" options={{ title: "Sources" }} />
       <Stack.Screen name="sign-in" options={{ presentation: "modal", title: "Sign in" }} />
       <Stack.Screen name="reset-password" options={{ presentation: "modal", title: "Reset password" }} />
     </Stack>

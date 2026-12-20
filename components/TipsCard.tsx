@@ -1,6 +1,7 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 
+import { SourcesLink } from "./SourcesLink";
 import { useTheme } from "../lib/theme";
 import { Tip } from "../lib/tips/generateTips";
 
@@ -19,6 +20,7 @@ export function TipsCard({ tips }: { tips: Tip[] }) {
           </View>
         ))}
       </View>
+      <SourcesLink />
     </View>
   );
 }

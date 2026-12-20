@@ -1,6 +1,7 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 
+import { SourcesLink } from "./SourcesLink";
 import { useTheme } from "../lib/theme";
 import { riskFlags } from "../lib/health/safetyRules";
 import { HEALTH_CONDITION_LABELS, SafetyAssessment } from "../lib/types";
@@ -27,11 +28,14 @@ export function SafetyList({ assessments, hasConditions }: { assessments: Safety
 
   if (flags.length === 0) {
     return (
-      <Text style={{ color: theme.textMuted, fontSize: 13, lineHeight: 18 }}>
+      <View>
+        <Text style={{ color: theme.textMuted, fontSize: 13, lineHeight: 18 }}>
         {hasConditions
           ? "No risks flagged for the conditions or allergies you've added. This is an estimate, not a substitute for medical advice. Consult your doctor for confirmation on foods to avoid."
           : "Add health conditions or allergies in Personal and YumBalance will flag meals that may carry a risk for them."}
-      </Text>
+        </Text>
+        <SourcesLink />
+      </View>
     );
   }
 
@@ -60,6 +64,7 @@ export function SafetyList({ assessments, hasConditions }: { assessments: Safety
       <Text style={{ color: theme.textMuted, fontSize: 11.5, lineHeight: 16 }}>
         Flags are general estimates from your photo, not medical advice. Follow your doctor's or dietitian's guidance.
       </Text>
+      <SourcesLink />
     </View>
   );
 }
