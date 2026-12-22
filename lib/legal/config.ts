@@ -12,10 +12,10 @@ export const LEGAL = {
   effectiveDate: "14 October 2026",
   // Singapore dollars, the price set in each store's Singapore storefront. Other countries see
   // the store's local equivalent. Keep in step with website/src/pages/yumbalance.html.
-  yearlyPrice: "S$79.99",
-  monthlyPrice: "S$13.99",
+  yearlyPrice: "S$79.98",
+  monthlyPrice: "S$14.98",
   yearlyPerMonth: "S$6.67",
-  yearlySaving: "Save 52%",
+  yearlySaving: "Save 55%",
   trialDays: 3,
   dailyScanLimit: DAILY_SCAN_LIMIT,
 } as const;
