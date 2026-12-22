@@ -161,6 +161,9 @@
 .store-badge:hover { transform: translateY(-2px); }
 .store-badge:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .store-badge img { height: 56px; width: auto; }
+.is-android .store-row .badge-play { order: -1; }
+@media (max-width: 480px) { .store-badge img { height: 46px; } }
+@media (max-width: 400px) { .store-row { gap: 10px; } .store-badge img { height: 42px; } }
 .final .store-row { position: relative; z-index: 1; }
 .price .price-cta { margin-top: 10px; justify-self: stretch; }
 .store-note { margin-top: 18px; color: var(--ink-soft); font-size: 14.5px; max-width: 880px; }
