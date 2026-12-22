@@ -1,3 +1,18 @@
+// Store links: on an iPhone or iPad the plan buttons open the App Store, on Android they open
+// Google Play, and that store's badge comes first. Elsewhere the buttons scroll to both badges.
+(function () {
+  var ua = navigator.userAgent || "";
+  var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var android = /Android/.test(ua);
+  if (!ios && !android) return;
+  if (android) document.documentElement.classList.add("is-android");
+  var ctas = document.querySelectorAll(".price-cta[data-ios]");
+  for (var i = 0; i < ctas.length; i++) {
+    ctas[i].href = ctas[i].getAttribute(ios ? "data-ios" : "data-android");
+    ctas[i].rel = "noopener";
+  }
+})();
+
 // YumBalance product page: hero phone demo and example weight-trend chart.
 (function () {
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;

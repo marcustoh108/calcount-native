@@ -70,3 +70,16 @@ test("Netlify publishes every merge to main: no ignore rule that cancels product
   assert.doesNotMatch(toml, /^\s*ignore\s*=/m);
   assert.match(toml, /^\s*publish\s*=\s*"public"/m);
 });
+
+test("the YumBalance page links to both stores, App Store badge first", () => {
+  const page = readFileSync(new URL("../website/src/pages/yumbalance.html", import.meta.url), "utf8");
+  const rows = page.match(/<div class="store-row"[\s\S]*?<\/div>/g) ?? [];
+  assert.equal(rows.length, 2);
+  for (const row of rows) {
+    assert.ok(row.indexOf("app-store-badge.svg") < row.indexOf("google-play-badge.png"), "App Store badge comes first");
+    assert.match(row, /apps\.apple\.com\/app\/yumbalance-ai-calorie-counter\/id6845175086/);
+    assert.match(row, /play\.google\.com\/store\/apps\/details\?id=com\.avencia\.yumbalance/);
+  }
+  assert.doesNotMatch(page, /coming to the App Store/);
+  assert.match(page, /id="get-app"/);
+});

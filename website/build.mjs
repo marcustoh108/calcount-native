@@ -125,7 +125,7 @@ function footer(brand) {
     <div class="legal">
       <span>© ${YEAR} ${COMPANY}. UEN ${UEN}. All rights reserved. Operator of avencia.io and avencia-solutions.com.</span>
       <span>YumBalance is a product of ${COMPANY}.</span>${brand === "yumbalance" ? `
-      <span>Google Play and the Google Play logo are trademarks of Google LLC.</span>` : ""}
+      <span>Apple, the Apple logo and App Store are trademarks of Apple Inc., registered in the U.S. and other countries. Google Play and the Google Play logo are trademarks of Google LLC.</span>` : ""}
     </div>
   </div>
 </footer>`;
@@ -200,6 +200,7 @@ const JSON_LD = {
     applicationCategory: "HealthApplication",
     description: "AI calorie and macro tracker: photograph a meal to estimate calories, protein, carbs and fat, with risk flags for common health conditions. General wellness guidance, not medical advice.",
     url: `${SITE}/yumbalance/`,
+    sameAs: ["https://apps.apple.com/app/yumbalance-ai-calorie-counter/id6845175086", "https://play.google.com/store/apps/details?id=com.avencia.yumbalance"],
     publisher: ORGANIZATION,
     offers: [
       // Keep in step with lib/legal/config.ts.
