@@ -88,3 +88,27 @@ export async function scheduleDailyWorkoutReminder(): Promise<void> {
 export async function cancelDailyWorkoutReminder(): Promise<void> {
   await Notifications.cancelScheduledNotificationAsync(DAILY_WORKOUT_REMINDER_ID).catch(() => {});
 }
+
+const PLAN_ID_PREFIX = "yb-plan-";
+
+/**
+ * Replaces every scheduled meal and goal reminder with `plan` (see lib/reminders/plan.ts).
+ * Other reminders (the daily workout reminder, post-meal walks) are left alone.
+ */
+export async function syncPlannedReminders(plan: { id: string; date: Date; title: string; body: string }[]): Promise<void> {
+  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+  await Promise.all(
+    scheduled
+      .filter((n) => n.identifier.startsWith(PLAN_ID_PREFIX))
+      .map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier).catch(() => {})),
+  );
+  if (plan.length === 0 || !(await areNotificationsPermitted())) return;
+  await ensureAndroidChannel();
+  for (const r of plan) {
+    await Notifications.scheduleNotificationAsync({
+      identifier: r.id,
+      content: { title: r.title, body: r.body },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: r.date, channelId: ANDROID_CHANNEL_ID },
+    });
+  }
+}

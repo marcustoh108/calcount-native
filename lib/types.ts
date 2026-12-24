@@ -57,6 +57,12 @@ export interface HealthProfile {
   postMealWalkReminders: boolean;
   /** Opt-in: a daily local reminder to move/log a workout. */
   workoutReminders: boolean;
+  /** Opt-in: breakfast, lunch and dinner reminders, skipped once that meal is logged. */
+  mealReminders: boolean;
+  /** "HH:MM" local times for the meal reminders. */
+  mealReminderTimes: { breakfast: string; lunch: string; dinner: string };
+  /** Opt-in: an evening calorie check-in and a weekly weigh-in reminder. */
+  goalReminders: boolean;
   weightKg: number | null;
   heightCm: number | null;
   age: number | null;
@@ -81,6 +87,9 @@ export const DEFAULT_HEALTH_PROFILE: HealthProfile = {
   onboardingComplete: false,
   postMealWalkReminders: false,
   workoutReminders: false,
+  mealReminders: false,
+  mealReminderTimes: { breakfast: "08:00", lunch: "12:30", dinner: "19:00" },
+  goalReminders: false,
   calorieViewMode: "daily",
   weightKg: null,
   heightCm: null,
