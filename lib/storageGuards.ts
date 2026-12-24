@@ -41,5 +41,19 @@ export function healthProfile(raw: unknown, defaults: HealthProfile): HealthProf
     ...profile,
     conditions: Array.isArray(profile.conditions) ? profile.conditions.filter((c) => typeof c === "string") : [],
     allergies: Array.isArray(profile.allergies) ? profile.allergies.filter((a) => typeof a === "string") : [],
+    mealReminderTimes: reminderTimes(profile.mealReminderTimes, defaults.mealReminderTimes),
   };
+}
+
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** Keeps each saved "HH:MM" meal reminder time that is valid; anything missing or damaged gets the default. */
+function reminderTimes(raw: unknown, fallback: HealthProfile["mealReminderTimes"] | undefined): HealthProfile["mealReminderTimes"] {
+  const saved = isObject(raw) ? raw : {};
+  const defaults = fallback ?? { breakfast: "08:00", lunch: "12:30", dinner: "19:00" };
+  const pick = (meal: keyof HealthProfile["mealReminderTimes"]) => {
+    const value = saved[meal];
+    return typeof value === "string" && TIME.test(value) ? value : defaults[meal];
+  };
+  return { breakfast: pick("breakfast"), lunch: pick("lunch"), dinner: pick("dinner") };
 }

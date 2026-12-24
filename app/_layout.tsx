@@ -4,6 +4,7 @@ import { Pressable, Text, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { ReminderSync } from "../components/ReminderSync";
 import { AuthProvider } from "../lib/backend/AuthContext";
 import { PremiumProvider } from "../lib/purchases/PremiumContext";
 import { serverMode } from "../lib/backend/supabase";
@@ -91,6 +92,7 @@ export default function RootLayout() {
           <PremiumProvider>
             <AppStateProvider>
               <PendingScanProvider>
+                <ReminderSync />
                 <RootStack />
               </PendingScanProvider>
             </AppStateProvider>

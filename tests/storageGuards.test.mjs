@@ -41,7 +41,12 @@ test("missing servings and health flags get safe defaults", () => {
 });
 
 test("a damaged profile falls back to defaults with real lists", () => {
-  const defaults = { conditions: [], allergies: [], dailyCalorieGoal: null };
+  const defaults = {
+    conditions: [],
+    allergies: [],
+    dailyCalorieGoal: null,
+    mealReminderTimes: { breakfast: "08:00", lunch: "12:30", dinner: "19:00" },
+  };
   assert.deepEqual(healthProfile("garbage", defaults), defaults);
   const p = healthProfile({ conditions: "gout", allergies: ["peanut", 3], dailyCalorieGoal: 1800 }, defaults);
   assert.deepEqual(p.conditions, []);
